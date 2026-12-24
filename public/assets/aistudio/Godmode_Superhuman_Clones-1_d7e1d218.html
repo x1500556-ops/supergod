@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Godmode Superhuman Clones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f1ea;
+    --bg2:#ece7db;
+    --panel:#ffffff;
+    --panel2:#faf8f2;
+    --ink:#141310;
+    --ink2:#4a463c;
+    --line:#d8d2c2;
+    --green:#0e9f4e;
+    --green-bg:#d9f5e3;
+    --gold:#b97e0a;
+    --gold-bg:#fbeec9;
+    --coral:#d84a2b;
+    --coral-bg:#fde3da;
+    --teal:#0b7f86;
+    --teal-bg:#d6f0f1;
+    --pink:#c22a6b;
+    --pink-bg:#fbdfea;
+    --orange:#c45d08;
+    --orange-bg:#fde8d2;
+    --blue:#2456c4;
+    --blue-bg:#dce7fd;
+    --lime:#5a7d0a;
+    --lime-bg:#e6f0c9;
+    --shadow:0 10px 30px rgba(20,19,16,.10);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f0f0e;
+      --bg2:#171713;
+      --panel:#1b1b17;
+      --panel2:#22221d;
+      --ink:#f5f2e8;
+      --ink2:#b8b2a2;
+      --line:#333128;
+      --green:#39ff6a;
+      --green-bg:#12351f;
+      --gold:#ffcf4d;
+      --gold-bg:#3a2e0d;
+      --coral:#ff7a5c;
+      --coral-bg:#3d1e14;
+      --teal:#3fd6de;
+      --teal-bg:#0f3033;
+      --pink:#ff6fa5;
+      --pink-bg:#381525;
+      --orange:#ff9a3d;
+      --orange-bg:#38220e;
+      --blue:#7aa2ff;
+      --blue-bg:#16264d;
+      --lime:#b8e05a;
+      --lime-bg:#2a360f;
+      --shadow:0 10px 30px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:44px}
+  button{font:inherit;cursor:pointer}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 18px 56px}
+
+  /* HERO */
+  .hero{padding:34px 0 8px}
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);display:flex;align-items:center;gap:10px}
+  .eyebrow::before{content:"";width:28px;height:3px;background:var(--green);display:inline-block}
+  h1{font-size:clamp(38px,7.5vw,72px);line-height:.92;letter-spacing:-.03em;margin:14px 0 14px;font-weight:900}
+  h1 .thin{font-weight:500;color:var(--ink2)}
+  h1 .mark{background:var(--green);color:#0a0f0a;padding:0 10px;display:inline-block;transform:rotate(-1deg)}
+  @media (prefers-color-scheme: light){ h1 .mark{color:#fff} }
+  .lede{font-size:clamp(17px,2.6vw,21px);color:var(--ink2);max-width:640px;margin:0}
+  .lede strong{color:var(--ink)}
+  .hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:26px 0 6px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .stat b{font-size:clamp(26px,5vw,38px);line-height:1;display:block;letter-spacing:-.02em}
+  .stat span{font-size:13px;color:var(--ink2);display:block;margin-top:6px;line-height:1.35}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .btn{border:2px solid var(--ink);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-weight:800;font-size:15px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:48px}
+  .btn.secondary{background:transparent;color:var(--ink)}
+  .btn:active{transform:scale(.98)}
+
+  /* SECTION HEAD */
+  .section{margin-top:44px}
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+  h2{font-size:clamp(26px,4.5vw,36px);letter-spacing:-.02em;line-height:1.05;margin:0;font-weight:900}
+  .section p.sub{color:var(--ink2);margin:8px 0 0;max-width:620px;font-size:16px}
+
+  /* JOB PICKER */
+  .jobs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 14px}
+  .job{border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:10px 16px;font-weight:800;font-size:14px;min-height:48px}
+  .job[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .job-result{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  .job-result .who{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+  .job-result h3{margin:6px 0 6px;font-size:22px;letter-spacing:-.01em}
+  .job-result p{margin:0;color:var(--ink2)}
+
+  /* TRIPLET */
+  .triplet{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+  .twin{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;text-align:left;width:100%;color:var(--ink);position:relative;overflow:hidden}
+  .twin .face{height:118px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:900;letter-spacing:-.03em;margin-bottom:14px}
+  .f-real{background:var(--gold-bg);color:var(--gold)}
+  .f-hey{background:var(--blue-bg);color:var(--blue)}
+  .f-grok{background:var(--pink-bg);color:var(--pink)}
+  .twin h3{margin:0 0 4px;font-size:19px}
+  .twin p{margin:0;color:var(--ink2);font-size:14px}
+  .twin .tag{display:inline-block;margin-top:12px;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:6px 9px;border-radius:999px;background:var(--bg2);color:var(--ink2)}
+  .twin.picked{outline:3px solid var(--green);outline-offset:2px}
+  .twin.revealed-real{outline:3px solid var(--gold);outline-offset:2px}
+  .guess-note{margin-top:12px;background:var(--green-bg);border-radius:12px;padding:14px 16px;font-weight:700;display:none}
+  .guess-note.show{display:block}
+
+  /* CREW GRID */
+  .crew{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
+  .clone{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:0;transition:opacity .2s, outline .2s}
+  .clone.dim{opacity:.38}
+  .clone.lit{outline:3px solid var(--green);outline-offset:2px}
+  .clone-top{display:flex;gap:14px;align-items:flex-start}
+  .avatar{width:58px;height:58px;flex:0 0 58px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;letter-spacing:-.02em}
+  .a-green{background:var(--green-bg);color:var(--green)} .a-gold{background:var(--gold-bg);color:var(--gold)}
+  .a-coral{background:var(--coral-bg);color:var(--coral)} .a-teal{background:var(--teal-bg);color:var(--teal)}
+  .a-pink{background:var(--pink-bg);color:var(--pink)} .a-orange{background:var(--orange-bg);color:var(--orange)}
+  .a-blue{background:var(--blue-bg);color:var(--blue)} .a-lime{background:var(--lime-bg);color:var(--lime)}
+  .clone h3{margin:0;font-size:19px;line-height:1.15}
+  .clone .role{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink2);margin-top:3px}
+  .clone .hook{font-size:16px;font-weight:700;margin:14px 0 6px;line-height:1.35}
+  .clone .does{color:var(--ink2);font-size:14.5px;margin:0;flex:1}
+  .clone-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .status{font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;gap:7px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--green);display:inline-block}
+  .dot.wait{background:var(--gold)} .dot.phone{background:var(--teal)}
+  .clone .mini{border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:9px 14px;font-weight:800;font-size:13.5px;min-height:44px}
+  .clone .mini:active{transform:scale(.97)}
+
+  /* BUILD STEPS */
+  .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:18px}
+  .step-btn{border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:12px 10px;text-align:left;min-height:64px}
+  .step-btn b{display:block;font-size:20px;line-height:1}
+  .step-btn span{font-size:12.5px;font-weight:700;color:var(--ink2);display:block;margin-top:5px;line-height:1.3}
+  .step-btn[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+  .step-btn[aria-pressed="true"] span{color:var(--bg);opacity:.75}
+  .step-panel{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+  .step-panel h3{margin:0 0 6px;font-size:21px}
+  .step-panel p{margin:0;color:var(--ink2);max-width:640px}
+  .progress{height:10px;background:var(--bg2);border-radius:999px;margin-top:16px;overflow:hidden}
+  .progress i{display:block;height:100%;background:var(--green);width:20%;transition:width .3s}
+
+  /* RULES */
+  .rules{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+  .rule{background:var(--ink);color:var(--bg);border-radius:var(--radius);padding:20px}
+  .rule .num{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.12em;opacity:.6}
+  .rule h3{margin:8px 0 6px;font-size:19px;line-height:1.2}
+  .rule p{margin:0;opacity:.82;font-size:14.5px}
+  .rule:nth-child(2){background:var(--green);color:#08130b}
+  @media (prefers-color-scheme: light){ .rule:nth-child(2){color:#fff} }
+  .rule:nth-child(3){background:var(--gold);color:#1d1502}
+  @media (prefers-color-scheme: light){ .rule:nth-child(3){color:#fff} }
+
+  footer{margin-top:48px;border-top:1px solid var(--line);padding-top:18px;color:var(--ink2);font-size:14px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  footer strong{color:var(--ink)}
+
+  @media (max-width:760px){
+    .hero-stats{grid-template-columns:1fr 1fr 1fr;gap:8px}
+    .stat{padding:12px} .stat span{font-size:12px}
+    .triplet{grid-template-columns:1fr}
+    .twin .face{height:84px;font-size:40px}
+    .crew{grid-template-columns:1fr}
+    .steps{grid-template-columns:1fr 1fr}
+    .steps .step-btn:last-child{grid-column:1/-1}
+    .rules{grid-template-columns:1fr}
+    .hero-cta .btn{flex:1}
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *{transition:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="eyebrow">Hoolulu Systems Hub · Clone Deck</div>
+    <h1>GODMODE<br><span class="mark">SUPERHUMAN</span><br><span class="thin">CLONES</span></h1>
+    <p class="lede">One Founder. A whole crew of copies — <strong>each clone has ONE job</strong>, so you don't have to do ten jobs yourself. You point. They work. Nothing goes out without your tap.</p>
+
+    <div class="hero-stats">
+      <div class="stat"><b>8</b><span>clones on the crew, each with its own job</span></div>
+      <div class="stat"><b>3</b><span>of you on camera — the real one + 2 twins</span></div>
+      <div class="stat"><b>1</b><span>tap from you before anything posts, sends, or spends</span></div>
+    </div>
+
+    <div class="hero-cta">
+      <a class="btn" href="#crew">Meet the crew ↓</a>
+      <a class="btn secondary" href="#build">How a clone is built</a>
+    </div>
+  </header>
+
+  <!-- JOB PICKER -->
+  <section class="section" aria-labelledby="job-h">
+    <div class="section-head"><h2 id="job-h">What job needs doing?</h2></div>
+    <p class="sub">Tap a job. The deck shows you which clone takes it — no guessing, no digging.</p>
+
+    <div class="jobs" id="jobs" role="group" aria-label="Pick a job">
+      <button class="job" data-job="talk" aria-pressed="true">💬 Talk to people</button>
+      <button class="job" data-job="video" aria-pressed="false">🎬 Be on camera</button>
+      <button class="job" data-job="remember" aria-pressed="false">🧠 Remember it all</button>
+      <button class="job" data-job="plan" aria-pressed="false">🗂️ Plan the work</button>
+      <button class="job" data-job="phone" aria-pressed="false">📱 Work with no internet</button>
+      <button class="job" data-job="create" aria-pressed="false">🎨 Make the content</button>
+    </div>
+
+    <div class="job-result" id="jobResult" aria-live="polite">
+      <div class="who">Send in →</div>
+      <h3 id="jobWho">MuseXpert808 — The Talker</h3>
+      <p id="jobWhat">It answers people in chat for you and routes them to the right department — sales, support, bookings — so nobody waits on you to reply.</p>
+    </div>
+  </section>
+
+  <!-- TRIPLET -->
+  <section class="section" aria-labelledby="trip-h">
+    <div class="section-head"><h2 id="trip-h">Spot the real one</h2></div>
+    <p class="sub">The triplet act: you + two video twins of you. The twins test products on camera so you don't have to film every video. <strong>Tap the one you think is the real Founder.</strong></p>
+
+    <div class="triplet" id="triplet">
+      <button class="twin" data-real="false">
+        <div class="face f-hey">F·2</div>
+        <h3>Twin One</h3>
+        <p>Your HeyGen personal avatar — your face and voice, filmed without a camera.</p>
+        <span class="tag">HeyGen avatar · Ready</span>
+      </button>
+      <button class="twin" data-real="true">
+        <div class="face f-real">YOU</div>
+        <h3>The Real Founder</h3>
+        <p>The original. Shows up for the big moments — the twins handle the everyday filming.</p>
+        <span class="tag">The original · Always real</span>
+      </button>
+      <button class="twin" data-real="false">
+        <div class="face f-grok">F·3</div>
+        <h3>Twin Two</h3>
+        <p>Your Grok avatar face — a second on-camera copy for trying products and hooks.</p>
+        <span class="tag">Grok avatar · Ready</span>
+      </button>
+    </div>
+    <div class="guess-note" id="guessNote" role="status"></div>
+  </section>
+
+  <!-- CREW -->
+  <section class="section" id="crew" aria-labelledby="crew-h">
+    <div class="section-head"><h2 id="crew-h">The clone crew</h2></div>
+    <p class="sub">Every box is one clone. One hook, one job, one button. Tap <strong>Send this clone</strong> up in the job picker and watch its card light up here.</p>
+
+    <div class="crew" id="crewGrid">
+      <article class="clone" data-clone="talk" id="clone-talk">
+        <div class="clone-top">
+          <div class="avatar a-green">MX</div>
+          <div><h3>MuseXpert808</h3><div class="role">The Talker</div></div>
+        </div>
+        <p class="hook">“You talk to one bar. It handles the rest.”</p>
+        <p class="does">The face people chat with. It answers questions, runs 12 departments behind one talk bar, and brings you only the decisions that are actually yours.</p>
+        <div class="clone-foot">
+          <span class="status"><span class="dot"></span> Built — ready for your run-through</span>
+          <button class="mini" data-send="talk">Send this clone</button>
+        </div>
+      </article>
+
+      <article class="clone" data-clone="phone" id="clone-phone">
+        <div class="clone-top">
+          <div class="avatar a-teal">Ai</div>
+          <div><h3>Aiden</h3><div class="role">The Phone Brain</div></div>
+        </div>
+        <p class="hook">“No internet? Still working.”</p>
+        <p class="does">Lives in Termux on your phone and works offline. When the signal dies, Aiden keeps answering from what's saved on the phone itself.</p>
+        <div class="clone-foot">
+          <span class="status"><span class="dot phone"></span> On your phone</span>
+          <button class="mini" data-send="phone">Send this clone</button>
+        </div>
+      </article>
+
+      <article class="clone" data-clone="talk" id="clone-fig">
+        <div class="clone-top">
+          <div class="avatar a-blue">Fg</div>
+          <div><h3>Fig</h3><div class="role">The Clean Face</div></div>
+        </div>
+        <p class="hook">“The clean first screen people meet.”</p>
+        <p class="does">Hosts the knowledgebase behind a simple chat-first screen — one question at the top: what should it do for you? The look your own apps follow.</p>
+        <div class="clone-foot">
+          <span class="status"><span class="dot"></span> The look to follow</span>
+          <button class="mini" data-send="talk">Send this clone</button>
+        </div>
+      </article>
+
+      <article class="clone" data-clone="phone" id="clone-vik">
+        <div class="clone-top">
+          <div class="avatar a-orange">Vk</div>
+          <div><h3>Vik808</h3><div class="role">The Runner</div></div>
+        </div>
+        <p class="hook">“Keeps the machine running on the phone.”</p>
+        <p class="does">Your coworker on the phone, running the Full Machine and the OS day to day — the clone that keeps the wheels turning while you're out living.</p>
+        <div class="clone-foot">
+          <span class="status"><span class="dot phone"></span> On your phone</span>
+          <button class="mini" data-send="phone">Send this clone</button>
+        </div>
+      </article>
+
+      <article class="clone" data-clone="plan" id="clone-amanda">
+        <div class="clone-top">
+          <div class="avatar a-coral">Am</div>
+          <div><h3>Amanda</h3><div class="role">The Planner</div></div>
+        </div>
+        <p class="hook">“Holds the line. Hands out the jobs.”</p>
+        <p class="does">Factory Director. She plans the work, decides which clone takes which job, and checks the finished piece before it ever reaches you.</p>
+        <div class="clone-foot">
+          <span class="status"><span class="dot"></span> Wired to the factory</span>
+          <button class="mini" data-send="plan">Send this clone</button>
+        </div>
+      </article>
+
+      <article class="clone" data-clone="remember" id="clone-hoolulu">
+        <div class="clone-top">
+          <div class="avatar a-gold">Hb</div>
+          <div><h3>Hoolulu Brain</h3><div class="role">The Memory</div></div>
+        </div>
+        <p class="hook">“The face that knows the whole map.”</p>
+        <p class="does">Holds the full picture — every tool, every door, every price, every rule — so any clone can ask it instead of you re-explaining everything.</p>
+        <div class="clone-foot">
+          <span class="status"><span class="dot wait"></span> Being built by you</span>
+          <button class="mini" data-send="remember">Send this clone</button>
+        </div>
+      </article>
+
+      <article class="clone" data-clone="create" id="clone-nano">
+        <div class="clone-top">
+          <div class="avatar a-pink">Nm</div>
+          <div><h3>nanoMuse</h3><div class="role">The Creator</div></div>
+        </div>
+        <p class="hook">“Makes the pictures and the posts.”</p>
+        <p class="does">The creative clone — art, images, and content pieces — bridged to your six DFY tiers, so what it makes can plug straight into what you sell.</p>
+        <div class="clone-foot">
+          <span class="status"><span class="dot"></span> Creator face</span>
+          <button class="mini" data-send="create">Send this clone</button>
+        </div>
+      </article>
+
+      <article class="clone" data-clone="remember" id="clone-openmuse">
+        <div class="clone-top">
+          <div class="avatar a-lime">Om</div>
+          <div><h3>OpenMuse 808</h3><div class="role">The Home Base</div></div>
+        </div>
+        <p class="hook">“Your own assistant, on your own stack.”</p>
+        <p class="does">Your self-hosted assistant (Open WebUI + Ollama) under the chalkboard screen — the assistant users talk to, running on your setup, not rented from the rich.</p>
+        <div class="clone-foot">
+          <span class="status"><span class="dot"></span> Uploaded — v1</span>
+          <button class="mini" data-send="remember">Send this clone</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- BUILD A CLONE -->
+  <section class="section" id="build" aria-labelledby="build-h">
+    <div class="section-head"><h2 id="build-h">How a clone is built</h2></div>
+    <p class="sub">Like Legos — five pieces, snapped in order. Tap each piece to see what happens there.</p>
+
+    <div class="steps" id="steps" role="group" aria-label="Clone building steps">
+      <button class="step-btn" data-step="0" aria-pressed="true"><b>1</b><span>Pick ONE job</span></button>
+      <button class="step-btn" data-step="1" aria-pressed="false"><b>2</b><span>Give it a face</span></button>
+      <button class="step-btn" data-step="2" aria-pressed="false"><b>3</b><span>Give it your words</span></button>
+      <button class="step-btn" data-step="3" aria-pressed="false"><b>4</b><span>Test it yourself</span></button>
+      <button class="step-btn" data-step="4" aria-pressed="false"><b>5</b><span>Put it to work</span></button>
+    </div>
+
+    <div class="step-panel" aria-live="polite">
+      <h3 id="stepTitle">Piece 1 — Pick ONE job</h3>
+      <p id="stepBody">A clone that does everything does nothing well. Each clone gets a single job in plain words: talk, remember, plan, create, run the phone, or be on camera. One job, done right, every time.</p>
+      <div class="progress" aria-hidden="true"><i id="stepBar"></i></div>
+    </div>
+  </section>
+
+  <!-- RULES -->
+  <section class="section" aria-labelledby="rules-h">
+    <div class="section-head"><h2 id="rules-h">Godmode rules</h2></div>
+    <p class="sub">Superhuman speed, human control. These three rules never bend.</p>
+    <div class="rules">
+      <div class="rule">
+        <div class="num">RULE 01</div>
+        <h3>A clone never pretends to be you</h3>
+        <p>Clones speak as themselves — your crew, your business — never as the Founder in person. People always know who they're talking to.</p>
+      </div>
+      <div class="rule">
+        <div class="num">RULE 02</div>
+        <h3>Your tap is the last gate</h3>
+        <p>Clones can build, draft, and get everything ready. Money, posts, and publishes wait for your one tap. No tap, no go.</p>
+      </div>
+      <div class="rule">
+        <div class="num">RULE 03</div>
+        <h3>One job per clone</h3>
+        <p>Need a new job done? Build a new clone for it — don't pile it onto one that's already working. That's how the crew stays superhuman.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span><strong>Godmode Superhuman Clones</strong> · Hoolulu Systems Hub</span>
+    <span>From tent to tech — that's tenacity.</span>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  // ---- Job picker ----
+  var JOBS = {
+    talk:    { who:"MuseXpert808 — The Talker", what:"It answers people in chat for you and routes them to the right department — sales, support, bookings — so nobody waits on you to reply. Fig's clean screen is the face they see while it works." },
+    video:   { who:"The Twins — Twin One + Twin Two", what:"Your HeyGen avatar and your Grok avatar get on camera in your place. They test products and hooks for your videos while the real you only shows up for the big moments. Scroll up and play Spot the Real One." },
+    remember:{ who:"Hoolulu Brain — The Memory", what:"It holds the whole map — tools, doors, prices, rules — so no clone (and no customer) has to ask you the same question twice. OpenMuse 808 backs it up on your own stack." },
+    plan:    { who:"Amanda — The Planner", what:"She takes the big pile, splits it into jobs, and hands each job to the right clone. She checks the work before it ever lands in front of you." },
+    phone:   { who:"Aiden + Vik808 — The Phone Crew", what:"Aiden answers offline inside Termux when there's no signal, and Vik808 keeps the Full Machine and the OS running on the phone all day." },
+    create:  { who:"nanoMuse — The Creator", what:"It makes the art, images, and content pieces — then plugs them straight into your DFY tiers and doors so the making turns into selling." }
+  };
+  var jobBtns = document.querySelectorAll('.job');
+  var whoEl = document.getElementById('jobWho');
+  var whatEl = document.getElementById('jobWhat');
+  var clones = document.querySelectorAll('.clone');
+
+  function pickJob(key, scroll){
+    jobBtns.forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-job')===key ? 'true':'false'); });
+    var j = JOBS[key]; if(!j) return;
+    whoEl.textContent = j.who;
+    whatEl.textContent = j.what;
+    clones.forEach(function(c){
+      var match = c.getAttribute('data-clone')===key;
+      c.classList.toggle('lit', match);
+      c.classList.toggle('dim', !match);
+    });
+    if(scroll){
+      var first = document.querySelector('.clone.lit');
+      if(first) first.scrollIntoView({behavior:'smooth', block:'center'});
+    }
+  }
+  jobBtns.forEach(function(b){
+    b.addEventListener('click', function(){ pickJob(b.getAttribute('data-job'), false); });
+  });
+  document.querySelectorAll('[data-send]').forEach(function(b){
+    b.addEventListener('click', function(){
+      pickJob(b.getAttribute('data-send'), false);
+      document.getElementById('jobResult').scrollIntoView({behavior:'smooth', block:'center'});
+    });
+  });
+  pickJob('talk', false);
+  // Start clean: no dimming until the user picks something themselves after load
+  setTimeout(function(){ clones.forEach(function(c){ c.classList.remove('dim'); }); }, 50);
+
+  // ---- Spot the real one ----
+  var note = document.getElementById('guessNote');
+  var twins = document.querySelectorAll('.twin');
+  var tries = 0;
+  twins.forEach(function(t){
+    t.addEventListener('click', function(){
+      twins.forEach(function(x){ x.classList.remove('picked'); });
+      t.classList.add('picked');
+      tries++;
+      if(t.getAttribute('data-real')==='true'){
+        t.classList.add('revealed-real');
+        note.textContent = tries===1
+          ? "That's him. First try — you know the real one when you see him. The twins handle the filming; the original handles the moments that matter."
+          : "That's him — the real Founder, middle card. The other two are the HeyGen and Grok twins who film in his place.";
+        note.classList.add('show');
+      } else {
+        note.textContent = "That's a twin — good eye, that's the point. The twins are built to pass at a glance so they can film for him. Try again.";
+        note.classList.add('show');
+      }
+    });
+  });
+
+  // ---- Build steps ----
+  var STEPS = [
+    { t:"Piece 1 — Pick ONE job", b:"A clone that does everything does nothing well. Each clone gets a single job in plain words: talk, remember, plan, create, run the phone, or be on camera. One job, done right, every time." },
+    { t:"Piece 2 — Give it a face", b:"A name, a colour, a look people recognise. The twins get your real face and voice; the crew get their own faces so nobody confuses a clone with you." },
+    { t:"Piece 3 — Give it your words", b:"Your offers, your prices, your rules — in your words, not made-up ones. What it doesn't know, it leaves blank and asks. A clone never invents an answer." },
+    { t:"Piece 4 — Test it yourself", b:"You open it like a customer would. If it's not easy for you, it's not easy for them — and it doesn't ship. Your run-through is the verdict." },
+    { t:"Piece 5 — Put it to work", b:"The clone goes live on its one job. It works, you watch the results, and it only ever brings you two things: finished work, and the taps that are yours to make." }
+  ];
+  var stepBtns = document.querySelectorAll('.step-btn');
+  var sTitle = document.getElementById('stepTitle');
+  var sBody = document.getElementById('stepBody');
+  var sBar = document.getElementById('stepBar');
+  stepBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      var i = parseInt(b.getAttribute('data-step'),10);
+      stepBtns.forEach(function(x){ x.setAttribute('aria-pressed', x===b ? 'true':'false'); });
+      sTitle.textContent = STEPS[i].t;
+      sBody.textContent = STEPS[i].b;
+      sBar.style.width = ((i+1)*20) + '%';
+    });
+  });
+})();
+</script>
+</body>
+</html>

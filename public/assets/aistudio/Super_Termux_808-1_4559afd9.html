@@ -1,0 +1,1295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Super Termux 808</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#eef1ec;
+    --surface:#ffffff;
+    --surface-2:#e3e9e1;
+    --ink:#131a13;
+    --ink-soft:#48544a;
+    --line:#c9d4c7;
+    --green:#1d7a3f;
+    --green-bright:#2fae5c;
+    --amber:#9a6a00;
+    --term-bg:#0a0f0a;
+    --term-ink:#c8e6c9;
+    --term-dim:#7fa383;
+    --term-green:#4ade80;
+    --term-amber:#fbbf24;
+    --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d100d;
+      --surface:#151a15;
+      --surface-2:#1c231c;
+      --ink:#e8efe8;
+      --ink-soft:#a7b5a7;
+      --line:#2c362c;
+      --green:#4ade80;
+      --green-bright:#4ade80;
+      --amber:#fbbf24;
+    }
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"IBM Plex Sans", system-ui, sans-serif;
+    font-size:16px;
+    line-height:1.5;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{ max-width:880px; margin:0 auto; padding:16px 14px 56px; }
+
+  /* ---------- Status strip ---------- */
+  .statusbar{
+    display:flex; flex-wrap:wrap; gap:8px; align-items:center;
+    margin-bottom:14px;
+  }
+  .live-dot{
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--surface); border:1px solid var(--line);
+    border-radius:999px; padding:8px 14px; font-weight:600; font-size:14px;
+    min-height:40px;
+  }
+  .live-dot::before{
+    content:""; width:10px; height:10px; border-radius:50%;
+    background:var(--green-bright);
+    box-shadow:0 0 0 0 rgba(74,222,128,.5);
+    animation:pulse 2s infinite;
+  }
+  @keyframes pulse{
+    0%{ box-shadow:0 0 0 0 rgba(74,222,128,.45); }
+    70%{ box-shadow:0 0 0 9px rgba(74,222,128,0); }
+    100%{ box-shadow:0 0 0 0 rgba(74,222,128,0); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .live-dot::before{ animation:none; }
+    html{ scroll-behavior:auto; }
+  }
+  .chip{
+    background:var(--surface-2); border-radius:999px; padding:8px 14px;
+    font-size:14px; color:var(--ink-soft); min-height:40px; display:inline-flex; align-items:center;
+  }
+  h1{
+    font-size:30px; line-height:1.15; margin:6px 0 6px; font-weight:700; letter-spacing:-.01em;
+  }
+  .lede{ color:var(--ink-soft); margin:0 0 20px; max-width:60ch; }
+  .lede strong{ color:var(--ink); }
+
+  /* ---------- Terminal ---------- */
+  .term{
+    background:var(--term-bg); border-radius:12px; overflow:hidden;
+    border:1px solid #263326;
+    box-shadow:0 10px 30px rgba(0,0,0,.25);
+  }
+  .term-head{
+    display:flex; align-items:center; gap:8px;
+    padding:10px 14px; background:#111711; border-bottom:1px solid #263326;
+    font-family:"IBM Plex Mono", ui-monospace, monospace; font-size:13px; color:var(--term-dim);
+  }
+  .tdot{ width:11px; height:11px; border-radius:50%; }
+  .tdot.r{ background:#e5534b; } .tdot.y{ background:#d29922; } .tdot.g{ background:#3fb950; }
+  .term-head span{ margin-left:6px; }
+  .term-out{
+    font-family:"IBM Plex Mono", ui-monospace, monospace;
+    font-size:14px; line-height:1.65; color:var(--term-ink);
+    padding:14px; height:320px; overflow-y:auto; white-space:pre-wrap; word-break:break-word;
+  }
+  .term-out .dim{ color:var(--term-dim); }
+  .term-out .grn{ color:var(--term-green); }
+  .term-out .amb{ color:var(--term-amber); }
+  .term-out .cmd{ color:#fff; }
+  .term-form{
+    display:flex; gap:8px; padding:10px; background:#111711; border-top:1px solid #263326;
+  }
+  .term-form .prompt{
+    font-family:"IBM Plex Mono", ui-monospace, monospace; color:var(--term-green);
+    display:flex; align-items:center; padding-left:4px; font-size:15px;
+  }
+  .term-input{
+    flex:1; min-width:0; background:#0a0f0a; color:#fff; border:1px solid #2c3a2c;
+    border-radius:8px; padding:10px 12px; font-family:"IBM Plex Mono", ui-monospace, monospace;
+    font-size:15px; min-height:44px;
+  }
+  .term-input:focus{ outline:2px solid var(--term-green); outline-offset:0; }
+  .run-btn{
+    background:var(--green-bright); color:#06130a; border:0; border-radius:8px;
+    font-weight:700; font-size:15px; padding:10px 18px; min-height:44px; cursor:pointer;
+    font-family:"IBM Plex Sans", sans-serif;
+  }
+  .quick{
+    display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;
+  }
+  .quick button{
+    background:var(--surface); color:var(--ink); border:1px solid var(--line);
+    border-radius:999px; padding:10px 16px; font-size:14px; font-weight:600;
+    min-height:44px; cursor:pointer; font-family:"IBM Plex Mono", ui-monospace, monospace;
+  }
+  .quick button:active{ transform:translateY(1px); }
+
+  /* ---------- Sections ---------- */
+  section{ margin-top:36px; }
+  h2{ font-size:22px; margin:0 0 4px; font-weight:700; }
+  .sub{ color:var(--ink-soft); margin:0 0 16px; }
+
+  /* ---------- Make it yours ---------- */
+  .maker{
+    background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px;
+  }
+  .field{ margin-bottom:14px; }
+  .field label{ display:block; font-weight:600; margin-bottom:6px; font-size:15px; }
+  .field label .n{
+    display:inline-flex; width:24px; height:24px; border-radius:50%;
+    background:var(--green); color:#fff; align-items:center; justify-content:center;
+    font-size:13px; margin-right:8px; vertical-align:2px;
+  }
+  @media (prefers-color-scheme: dark){ .field label .n{ color:#06130a; } }
+  .field input{
+    width:100%; padding:12px; font-size:16px; border:1px solid var(--line);
+    border-radius:8px; background:var(--bg); color:var(--ink); min-height:48px;
+    font-family:"IBM Plex Sans", sans-serif;
+  }
+  .field input:focus{ outline:2px solid var(--green-bright); outline-offset:1px; }
+  .big-btn{
+    width:100%; background:var(--green); color:#fff; border:0; border-radius:10px;
+    font-size:17px; font-weight:700; padding:14px; min-height:52px; cursor:pointer;
+    font-family:"IBM Plex Sans", sans-serif;
+  }
+  @media (prefers-color-scheme: dark){ .big-btn{ color:#06130a; background:var(--green-bright); } }
+  .big-btn:active{ transform:translateY(1px); }
+
+  .result{ display:none; margin-top:18px; }
+  .result.show{ display:block; }
+  .container-card{
+    border:2px solid var(--green); border-radius:12px; padding:18px; background:var(--surface-2);
+  }
+  .container-card h3{ margin:0 0 2px; font-size:20px; }
+  .container-card .who{ color:var(--ink-soft); margin:0 0 14px; }
+  .block-title{
+    font-family:"IBM Plex Mono", ui-monospace, monospace; font-size:12px; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--green); margin:14px 0 6px; font-weight:600;
+  }
+  .container-card ul{ margin:0; padding-left:20px; }
+  .container-card li{ margin:3px 0; }
+  .path-steps{ margin:0; padding-left:20px; }
+  .path-steps li{ margin:3px 0; }
+  .pay-link{ font-family:"IBM Plex Mono", ui-monospace, monospace; word-break:break-all; }
+  .row-btns{ display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+  .row-btns button, .row-btns a{
+    flex:1 1 150px; text-align:center; text-decoration:none;
+    border-radius:8px; padding:12px; font-weight:700; font-size:15px; min-height:48px;
+    display:inline-flex; align-items:center; justify-content:center; cursor:pointer;
+    font-family:"IBM Plex Sans", sans-serif;
+  }
+  .btn-solid{ background:var(--green); color:#fff; border:0; }
+  @media (prefers-color-scheme: dark){ .btn-solid{ color:#06130a; background:var(--green-bright); } }
+  .btn-ghost{ background:transparent; color:var(--ink); border:1px solid var(--line); }
+  .copied{ font-size:14px; color:var(--green); min-height:20px; margin-top:8px; font-weight:600; }
+
+  /* ---------- Apps shelf ---------- */
+  .apps{ display:grid; grid-template-columns:1fr; gap:12px; }
+  @media (min-width:640px){ .apps{ grid-template-columns:1fr 1fr; } }
+  .app-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px;
+    display:flex; flex-direction:column; gap:6px;
+  }
+  .app-card .top{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .app-card h3{ margin:0; font-size:17px; }
+  .price{
+    font-family:"IBM Plex Mono", ui-monospace, monospace; font-weight:600; white-space:nowrap;
+    color:var(--amber); font-size:15px;
+  }
+  .app-card p{ margin:0; color:var(--ink-soft); font-size:15px; flex:1; }
+  .app-card button{
+    margin-top:8px; background:var(--surface-2); color:var(--ink); border:1px solid var(--line);
+    border-radius:8px; padding:11px; font-weight:700; font-size:15px; min-height:46px; cursor:pointer;
+    font-family:"IBM Plex Sans", sans-serif;
+  }
+
+  /* ---------- Plan lists ---------- */
+  .plan{
+    background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px;
+  }
+  .steps{ list-style:none; margin:0; padding:0; counter-reset:step; }
+  .steps li{
+    counter-increment:step; padding:10px 0 10px 44px; position:relative;
+    border-bottom:1px solid var(--line);
+  }
+  .steps li:last-child{ border-bottom:0; }
+  .steps li::before{
+    content:counter(step); position:absolute; left:0; top:8px;
+    width:30px; height:30px; border-radius:50%; background:var(--surface-2);
+    border:1px solid var(--line); display:flex; align-items:center; justify-content:center;
+    font-family:"IBM Plex Mono", ui-monospace, monospace; font-weight:600; font-size:14px;
+  }
+  .steps li strong{ display:block; }
+  .steps li span{ color:var(--ink-soft); font-size:15px; }
+  .prompt-box{
+    background:var(--term-bg); color:var(--term-ink); border-radius:10px; padding:14px;
+    font-family:"IBM Plex Mono", ui-monospace, monospace; font-size:13.5px; line-height:1.6;
+    white-space:pre-wrap; word-break:break-word; margin-top:6px;
+  }
+  .plain-list{ list-style:none; margin:0; padding:0; }
+  .plain-list li{ padding:9px 0 9px 28px; position:relative; border-bottom:1px solid var(--line); }
+  .plain-list li:last-child{ border-bottom:0; }
+  .plain-list li::before{
+    content:"▸"; position:absolute; left:4px; color:var(--green); font-weight:700;
+  }
+  .plain-list li span{ color:var(--ink-soft); display:block; font-size:15px; }
+
+  /* ---------- Toolbox ---------- */
+  .tool-nav{
+    display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0;
+  }
+  .tool-nav a{
+    background:var(--ink); color:var(--bg); text-decoration:none;
+    padding:10px 14px; border-radius:999px; font-size:14px; font-weight:700;
+    min-height:44px; display:inline-flex; align-items:center;
+  }
+  @media (prefers-color-scheme: dark){ .tool-nav a{ background:var(--green-bright); color:#06130a; } }
+  .tools-grid{ display:grid; grid-template-columns:1fr; gap:12px; }
+  @media (min-width:640px){ .tools-grid{ grid-template-columns:1fr 1fr; } }
+  @media (min-width:860px){ .tools-grid{ grid-template-columns:1fr 1fr 1fr; } }
+  .tool-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px;
+    display:flex; flex-direction:column; gap:8px;
+  }
+  .tool-card.featured{ border:2px solid var(--green); background:var(--surface); }
+  .tool-card h3{ margin:0; font-size:16px; line-height:1.25; }
+  .tool-card p{ margin:0; color:var(--ink-soft); font-size:14.5px; line-height:1.45; flex:1; }
+  .tool-meta{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .badge{
+    font-family:"IBM Plex Mono", monospace; font-size:11px; letter-spacing:.06em; text-transform:uppercase;
+    padding:5px 8px; border-radius:999px; font-weight:700; white-space:nowrap;
+  }
+  .badge.live{ background:#dcfce7; color:#14532d; border:1px solid #86efac; }
+  .badge.inside{ background:var(--surface-2); color:var(--ink); border:1px solid var(--line); }
+  .badge.tap{ background:#fef3c7; color:#78350f; border:1px solid #fcd34d; }
+  @media (prefers-color-scheme: dark){
+    .badge.live{ background:#052e16; color:#86efac; border-color:#166534; }
+    .badge.tap{ background:#451a03; color:#fcd34d; border-color:#92400e; }
+  }
+  .tool-card a, .tool-card button{
+    margin-top:4px; text-align:center; text-decoration:none;
+    background:var(--surface-2); color:var(--ink); border:1px solid var(--line);
+    border-radius:8px; padding:11px 12px; font-weight:700; font-size:14.5px; min-height:46px;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; font-family:inherit; width:100%;
+  }
+  .tool-card.featured a{ background:var(--green); color:#fff; border-color:var(--green); }
+  @media (prefers-color-scheme: dark){ .tool-card.featured a{ color:#06130a; background:var(--green-bright); border-color:var(--green-bright); } }
+  .tool-icon{ font-size:22px; line-height:1; }
+
+  /* ---------- Camera Design Tool ---------- */
+  .cam-shell{
+    background:#0a0f0a; border-radius:14px; overflow:hidden; border:1px solid #263326; color:#e8efe8;
+  }
+  .cam-stage{
+    position:relative; background:#111711; aspect-ratio:4/3; overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+  }
+  @media (min-width:640px){ .cam-stage{ aspect-ratio:16/10; } }
+  .cam-stage video, .cam-stage img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .cam-stage canvas.draw-layer{
+    position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:crosshair;
+  }
+  .cam-placeholder{
+    text-align:center; padding:24px; color:#a7b5a7; max-width:36ch;
+  }
+  .cam-placeholder strong{ color:#fff; display:block; font-size:18px; margin-bottom:6px; }
+  .cam-controls{
+    padding:14px; display:grid; gap:12px; background:#111711; border-top:1px solid #263326;
+  }
+  .cam-row{ display:flex; flex-wrap:wrap; gap:8px; }
+  .cam-row button, .cam-row label.btn-file{
+    flex:1 1 140px; min-height:48px; border-radius:9px; padding:11px 12px; font-weight:700; font-size:15px;
+    display:inline-flex; align-items:center; justify-content:center; cursor:pointer; text-align:center;
+    font-family:"IBM Plex Sans", sans-serif; border:1px solid #2c3a2c;
+  }
+  .cam-btn-primary{ background:#4ade80; color:#06130a; border-color:#4ade80 !important; }
+  .cam-btn-ghost{ background:#0a0f0a; color:#e8efe8; }
+  .cam-btn-amber{ background:#fbbf24; color:#1a1000; border-color:#fbbf24 !important; }
+  .cam-fields{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px; margin-top:12px; }
+  .seg{ display:flex; flex-wrap:wrap; gap:8px; }
+  .seg button{
+    flex:1 1 100px; min-height:44px; border-radius:999px; border:1px solid var(--line);
+    background:var(--bg); color:var(--ink); font-weight:700; font-size:14px; cursor:pointer; padding:10px;
+  }
+  .seg button.active{ background:var(--green); color:#fff; border-color:var(--green); }
+  @media (prefers-color-scheme: dark){ .seg button.active{ background:var(--green-bright); color:#06130a; border-color:var(--green-bright); } }
+  .color-row{ display:flex; gap:10px; flex-wrap:wrap; }
+  .swatch{
+    width:48px; height:48px; border-radius:50%; border:3px solid transparent; cursor:pointer; padding:0;
+  }
+  .swatch.active{ border-color:var(--ink); box-shadow:0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
+  textarea.design-notes, select.design-select{
+    width:100%; padding:12px; font-size:16px; border:1px solid var(--line); border-radius:8px;
+    background:var(--bg); color:var(--ink); font-family:"IBM Plex Sans", sans-serif;
+  }
+  textarea.design-notes{ min-height:96px; resize:vertical; line-height:1.5; }
+  .gpt-box{
+    background:var(--term-bg); color:var(--term-ink); border-radius:10px; padding:14px;
+    font-family:"IBM Plex Mono", monospace; font-size:13.5px; line-height:1.6; white-space:pre-wrap; word-break:break-word;
+  }
+  .dep-grid{ display:grid; grid-template-columns:1fr; gap:12px; }
+  @media (min-width:640px){ .dep-grid{ grid-template-columns:1fr 1fr; } }
+  .dep-card{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .dep-card h3{ margin:0 0 10px; font-size:16px; }
+  .dep-list{ list-style:none; margin:0; padding:0; }
+  .dep-list li{ display:flex; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); font-size:14.5px; align-items:flex-start; }
+  .dep-list li:last-child{ border-bottom:0; }
+  .dep-dot{ width:22px; height:22px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; margin-top:1px; }
+  .dep-dot.ok{ background:#dcfce7; color:#14532d; border:1px solid #86efac; }
+  .dep-dot.need{ background:#fef3c7; color:#78350f; border:1px solid #fcd34d; }
+  .dep-dot.phone{ background:var(--surface-2); color:var(--ink); border:1px solid var(--line); }
+  @media (prefers-color-scheme: dark){
+    .dep-dot.ok{ background:#052e16; color:#86efac; }
+    .dep-dot.need{ background:#451a03; color:#fcd34d; }
+  }
+  .dep-list li span{ color:var(--ink-soft); display:block; font-size:13.5px; }
+  .hidden-file{ position:absolute; width:1px; height:1px; overflow:hidden; opacity:0; }
+
+  footer{
+    margin-top:44px; padding-top:16px; border-top:1px solid var(--line);
+    color:var(--ink-soft); font-size:14px;
+  }
+  footer a{ color:var(--green); }
+  a{ color:var(--green); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="statusbar">
+    <span class="live-dot">APP IS RUNNING</span>
+    <span class="chip">No install · No computer · Works right here on your phone</span>
+  </div>
+
+  <h1>Super Termux 808</h1>
+  <p class="lede">This is the app — not a picture of it, not a download link. <strong>Tap it, type in it, use it.</strong> Every tool is on this page now: terminal, container maker, camera design tool, and the full dependency list — nothing hidden.</p>
+  <div class="tool-nav" aria-label="Jump to a tool">
+    <a href="#tools">🧰 All Tools</a>
+    <a href="#camera">📸 Camera Design</a>
+    <a href="#deps">⚙️ Dependencies</a>
+    <a href="#maker">Make it yours</a>
+    <a href="#apps">Shelf</a>
+  </div>
+
+  <!-- ============ TERMINAL ============ -->
+  <div class="term" id="terminal">
+    <div class="term-head">
+      <span class="tdot r"></span><span class="tdot y"></span><span class="tdot g"></span>
+      <span>super-termux — founder@808</span>
+    </div>
+    <div class="term-out" id="termOut" aria-live="polite"></div>
+    <form class="term-form" id="termForm">
+      <span class="prompt">808:~$</span>
+      <input class="term-input" id="termInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type a command — try: help" aria-label="Terminal command" />
+      <button class="run-btn" type="submit">Run</button>
+    </form>
+  </div>
+  <div class="quick" aria-label="Quick commands">
+    <button type="button" data-cmd="help">help</button>
+    <button type="button" data-cmd="tools">tools</button>
+    <button type="button" data-cmd="camera">camera</button>
+    <button type="button" data-cmd="deps">deps</button>
+    <button type="button" data-cmd="ls apps">ls apps</button>
+    <button type="button" data-cmd="money">money</button>
+    <button type="button" data-cmd="status">status</button>
+    <button type="button" data-cmd="shopify">shopify</button>
+    <button type="button" data-cmd="rdc">rdc</button>
+    <button type="button" data-cmd="clear">clear</button>
+  </div>
+
+  <!-- ============ ALL TOOLS ============ -->
+  <section id="tools">
+    <h2>All tools — nothing missing</h2>
+    <p class="sub">You asked where all the tools are. Here they are, all on one shelf. The camera design tool is first — that's the one you use to redesign this app with GPT. Everything marked LIVE works right here on this page.</p>
+    <div class="tools-grid">
+      <article class="tool-card featured">
+        <div class="tool-meta"><span class="tool-icon">📸</span><span class="badge live">Live — new</span></div>
+        <h3>Camera Design Tool</h3>
+        <p>Point your camera at anything, snap it or upload a screenshot of this app, draw on it, pick colors &amp; layout, and it writes the redesign prompt for GPT for you.</p>
+        <a href="#camera">Open Camera Design Tool ↓</a>
+      </article>
+
+      <article class="tool-card">
+        <div class="tool-meta"><span class="tool-icon">⌨️</span><span class="badge live">Live</span></div>
+        <h3>Terminal</h3>
+        <p>The Super Termux terminal at the top of this page. Type <strong>help</strong>, <strong>tools</strong>, <strong>deps</strong>, <strong>camera</strong> — it answers here.</p>
+        <a href="#terminal">Go to terminal ↑</a>
+      </article>
+
+      <article class="tool-card">
+        <div class="tool-meta"><span class="tool-icon">📦</span><span class="badge live">Live</span></div>
+        <h3>Container Maker — 4 Things</h3>
+        <p>Name, what you do, Cash App tag, who you serve. Tap one button, container is made. Adapt + sublist + sub path included.</p>
+        <a href="#maker">Open maker ↓</a>
+      </article>
+
+      <article class="tool-card">
+        <div class="tool-meta"><span class="tool-icon">📝</span><span class="badge inside">Inside</span></div>
+        <h3>Plasmaform</h3>
+        <p>Google Plasmaform — the form engine inside Super Termux. Forms feed the container, every answer lands where it belongs.</p>
+        <button type="button" data-open-app="plasma">Open in terminal</button>
+      </article>
+
+      <article class="tool-card">
+        <div class="tool-meta"><span class="tool-icon">🤖</span><span class="badge inside">Inside</span></div>
+        <h3>Plethora Super Agent</h3>
+        <p>The super agent inside the container. Watches the shelf, doors, and containers and reports back in the terminal.</p>
+        <button type="button" data-open-app="plethora">Open in terminal</button>
+      </article>
+
+      <article class="tool-card">
+        <div class="tool-meta"><span class="tool-icon">🐙</span><span class="badge inside">Inside</span></div>
+        <h3>GitHub + gh — REA GitHub</h3>
+        <p>Where the containers live. A container for sale IS a repo — code, history, README. <strong>gh</strong> is how the terminal talks to GitHub with no browser.</p>
+        <button type="button" data-run-cmd="github">Show GitHub status</button>
+      </article>
+
+      <article class="tool-card">
+        <div class="tool-meta"><span class="tool-icon">🛍️</span><span class="badge tap">Your tap</span></div>
+        <h3>Shopify + AutoDS + Sidekick</h3>
+        <p>Traffic driver. AutoDS picks 2–3 products, Sidekick drafts the store setup, you tap to approve. Store: xksh808dsh agency.</p>
+        <a href="#traffic">Open traffic plan ↓</a>
+      </article>
+
+      <article class="tool-card">
+        <div class="tool-meta"><span class="tool-icon">💵</span><span class="badge live">Live</span></div>
+        <h3>Money — Cash App + Gumroad</h3>
+        <p>Cash App <strong>$HiAi808</strong> is live now. Gumroad store is up with 20 drafts — publishing + payouts is your tap.</p>
+        <button type="button" data-run-cmd="money">Show money</button>
+      </article>
+
+      <article class="tool-card">
+        <div class="tool-meta"><span class="tool-icon">📡</span><span class="badge tap">Phone side</span></div>
+        <h3>RDC — Desktop Commander</h3>
+        <p>Muse + terminal = RDC. The steroid. Keeps Muse connected to your phone Termux through the relay.</p>
+        <a href="#rdc">How to keep it on ↓</a>
+      </article>
+
+      <article class="tool-card">
+        <div class="tool-meta"><span class="tool-icon">📊</span><span class="badge inside">Inside</span></div>
+        <h3>Google Analytics</h3>
+        <p>Watches the Shopify test: who picks what, what goes, how long it takes. That's what the Google is for.</p>
+        <button type="button" data-run-cmd="shopify">Show analytics plan</button>
+      </article>
+
+      <article class="tool-card">
+        <div class="tool-meta"><span class="tool-icon">⚙️</span><span class="badge live">Live — new</span></div>
+        <h3>Dependencies Checker</h3>
+        <p>The full list you said was missing — what's loaded in this app, what's on your phone side, and what still needs your tap.</p>
+        <a href="#deps">See all dependencies ↓</a>
+      </article>
+
+      <article class="tool-card">
+        <div class="tool-meta"><span class="tool-icon">✨</span><span class="badge live">Live — new</span></div>
+        <h3>Redesign with GPT</h3>
+        <p>Use the Camera Design Tool below to snap, mark up, and generate a ready-to-paste GPT prompt to redo or redesign this whole app.</p>
+        <a href="#camera">Start a redesign ↓</a>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ MAKE IT YOURS ============ -->
+  <section id="maker">
+    <h2>Make it yours — 4 things</h2>
+    <p class="sub">This is the container you hand to people in the community. They don't look through anything. They add 4 things, tap one button, and it's theirs. Try it right now — this is exactly what they get.</p>
+
+    <form class="maker" id="makerForm">
+      <div class="field">
+        <label for="fName"><span class="n">1</span>Your name</label>
+        <input id="fName" type="text" placeholder="e.g. Keola" autocomplete="name" required />
+      </div>
+      <div class="field">
+        <label for="fDo"><span class="n">2</span>What you do</label>
+        <input id="fDo" type="text" placeholder="e.g. Surf lessons" required />
+      </div>
+      <div class="field">
+        <label for="fPay"><span class="n">3</span>How you get paid — Cash App tag</label>
+        <input id="fPay" type="text" placeholder="e.g. $KeolaSurf" autocapitalize="off" required />
+      </div>
+      <div class="field">
+        <label for="fServe"><span class="n">4</span>Who you serve</label>
+        <input id="fServe" type="text" placeholder="e.g. Visitors in Waikiki" required />
+      </div>
+      <button class="big-btn" type="submit">Make it mine</button>
+    </form>
+
+    <div class="result" id="makerResult" aria-live="polite">
+      <div class="container-card">
+        <h3 id="rTitle"></h3>
+        <p class="who" id="rWho"></p>
+
+        <p class="block-title">Adapt — it fits you</p>
+        <p id="rAdapt" style="margin:0"></p>
+
+        <p class="block-title">Sublist — what's inside your container</p>
+        <ul id="rList"></ul>
+
+        <p class="block-title">Sub path — where it goes</p>
+        <ol class="path-steps" id="rPath"></ol>
+
+        <div class="row-btns">
+          <button class="btn-solid" type="button" id="copyBtn">Copy my container</button>
+          <a class="btn-ghost" id="payBtn" href="#" target="_blank" rel="noopener">Open my pay link</a>
+        </div>
+        <p class="copied" id="copiedMsg"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ APPS SHELF ============ -->
+  <section id="apps">
+    <h2>Inside the container</h2>
+    <p class="sub">Your offers and your agents, on one shelf — your prices, set by you. Tap Open on any of them — it runs in the terminal above. Straight talk: on Gumroad these are still drafts, nothing is published yet — publishing is your tap. Until then, Cash App $HiAi808 is the live way people pay you.</p>
+    <div class="apps" id="appGrid"></div>
+  </section>
+
+  <!-- ============ CAMERA DESIGN TOOL ============ -->
+  <section id="camera">
+    <h2>📸 Camera Design Tool — redesign it with GPT</h2>
+    <p class="sub">This is the tool you asked for. Use it three ways: <strong>1)</strong> Open the camera and snap what you want the app to look like, <strong>2)</strong> Upload a screenshot of this app, <strong>3)</strong> Draw right on the picture and tell it what to change. Then it builds your GPT prompt — copy it, paste it into GPT, GPT redesigns from your picture.</p>
+
+    <div class="cam-shell">
+      <div class="cam-stage" id="camStage">
+        <div class="cam-placeholder" id="camPlaceholder">
+          <strong>No picture yet</strong>
+          Tap “Open Camera” or “Upload Screenshot” below. Your picture shows up here and you can draw on it.
+        </div>
+        <video id="camVideo" autoplay playsinline muted style="display:none"></video>
+        <img id="camImage" alt="Your design reference" style="display:none" />
+        <canvas id="drawCanvas" class="draw-layer" style="display:none" aria-label="Draw on your design"></canvas>
+      </div>
+      <div class="cam-controls">
+        <div class="cam-row">
+          <button type="button" class="cam-btn-primary" id="startCamBtn">📷 Open Camera</button>
+          <button type="button" class="cam-btn-amber" id="snapBtn" style="display:none">Snap Photo</button>
+          <label class="btn-file cam-btn-ghost" for="uploadInput">🖼️ Upload Screenshot / Photo</label>
+          <input id="uploadInput" class="hidden-file" type="file" accept="image/*" />
+          <label class="btn-file cam-btn-ghost" for="captureInput">📱 Take Photo (phone camera)</label>
+          <input id="captureInput" class="hidden-file" type="file" accept="image/*" capture="environment" />
+        </div>
+        <div class="cam-row">
+          <button type="button" class="cam-btn-ghost" id="clearDrawBtn">Clear Drawing</button>
+          <button type="button" class="cam-btn-ghost" id="downloadBtn">Download Picture</button>
+          <button type="button" class="cam-btn-ghost" id="stopCamBtn" style="display:none">Stop Camera</button>
+        </div>
+        <p id="camStatus" style="margin:0;color:#a7b5a7;font-size:14px;min-height:20px">Camera is off. Upload works even if camera permission is blocked.</p>
+      </div>
+    </div>
+
+    <div class="cam-fields">
+      <div class="field">
+        <label>What do you want to change?</label>
+        <textarea class="design-notes" id="designNotes" placeholder="Example: Make the buttons bigger, move the money shelf to the top, make it look more like a real terminal, darker green..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>Layout — how should GPT rebuild it?</label>
+        <div class="seg" id="layoutSeg">
+          <button type="button" class="active" data-layout="Stack — everything in one column, phone-first, big tap targets">Stack (phone)</button>
+          <button type="button" data-layout="Grid — tools and offers in cards side by side">Grid / Cards</button>
+          <button type="button" data-layout="Terminal-first — terminal is the hero, everything opens from commands">Terminal-first</button>
+          <button type="button" data-layout="Redo completely — new layout from the photo, keep only the offers and prices">Full Redo</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Color vibe — tap one</label>
+        <div class="color-row" id="colorRow">
+          <button type="button" class="swatch active" data-color="Terminal green on black — keep the 808 terminal look" style="background:#1d7a3f" aria-label="Terminal green"></button>
+          <button type="button" class="swatch" data-color="Clean white and green — bright, simple, easy to read in sunlight" style="background:#eef6ee;border:1px solid #c9d4c7" aria-label="Clean white green"></button>
+          <button type="button" class="swatch" data-color="Midnight black and gold — premium, money feel" style="background:linear-gradient(135deg,#111 50%,#c9a227 50%)" aria-label="Black and gold"></button>
+          <button type="button" class="swatch" data-color="Ocean blue and sand — Hawaii, Waikiki feel" style="background:linear-gradient(135deg,#0e7490 50%,#e7c99a 50%)" aria-label="Ocean"></button>
+          <button type="button" class="swatch" data-color="Match the colors in my photo exactly" style="background:conic-gradient(#ef4444,#f59e0b,#22c55e,#3b82f6,#a855f7,#ef4444)" aria-label="Match my photo"></button>
+        </div>
+        <p id="colorLabel" style="margin:8px 0 0;color:var(--ink-soft);font-size:14px">Terminal green on black — keep the 808 terminal look</p>
+      </div>
+
+      <div class="field">
+        <label for="redesignScope">Redesign scope</label>
+        <select class="design-select" id="redesignScope">
+          <option value="Redesign this page only — same content, better design">Redesign this page only — same content, better design</option>
+          <option value="Redo the whole app — new design, keep the terminal, 4-things container, shelf, Shopify plan, and RDC list">Redo the whole app — keep all the tools</option>
+          <option value="Just fix what is in my photo / notes — small changes only">Just fix what's in my photo / notes</option>
+        </select>
+      </div>
+
+      <button class="big-btn" type="button" id="makeGptBtn">✨ Build my GPT redesign prompt</button>
+
+      <p class="block-title" style="margin-top:18px">Your GPT prompt — copy &amp; paste into GPT with your picture</p>
+      <div class="gpt-box" id="gptPromptBox">Your prompt will appear here. Add a picture above (camera or upload), write what you want changed, then tap “Build my GPT redesign prompt.”</div>
+      <div class="row-btns">
+        <button class="btn-solid" type="button" id="copyGptBtn">Copy GPT Prompt</button>
+        <button class="btn-ghost" type="button" id="downloadPromptBtn">Download Prompt (.txt)</button>
+      </div>
+      <p class="copied" id="gptCopiedMsg"></p>
+      <p style="color:var(--ink-soft);font-size:14.5px;margin:10px 0 0">How to use it: 1) Download your marked-up picture above, 2) Copy the prompt, 3) In GPT, attach the picture + paste the prompt. GPT now has your eyes — it sees exactly what you see.</p>
+    </div>
+  </section>
+
+  <!-- ============ DEPENDENCIES ============ -->
+  <section id="deps">
+    <h2>Dependencies — the full list</h2>
+    <p class="sub">You said a lot of dependencies were missing. They weren't listed anywhere — now they are. <strong>✓ = loaded in this app right now.</strong> Phone = lives on your phone Termux side. Tap = needs your tap to finish.</p>
+    <div class="dep-grid">
+      <div class="dep-card">
+        <h3>✅ In this app — loaded</h3>
+        <ul class="dep-list">
+          <li><span class="dep-dot ok">✓</span><div><strong>Terminal engine</strong><span>Commands: help, tools, camera, deps, money, status, shopify, rdc, ls, open, container</span></div></li>
+          <li><span class="dep-dot ok">✓</span><div><strong>Camera API + Canvas API</strong><span>Live camera, snap, upload, draw-on-photo — the Camera Design Tool above</span></div></li>
+          <li><span class="dep-dot ok">✓</span><div><strong>Clipboard API</strong><span>Copy container, copy Sidekick prompt, copy GPT prompt — with fallback for older browsers</span></div></li>
+          <li><span class="dep-dot ok">✓</span><div><strong>IBM Plex Sans + Mono</strong><span>Fonts loaded from Google Fonts — the terminal look</span></div></li>
+          <li><span class="dep-dot ok">✓</span><div><strong>Light + Dark mode</strong><span>Follows your phone setting, color-scheme: light dark</span></div></li>
+          <li><span class="dep-dot ok">✓</span><div><strong>Container Maker logic</strong><span>4-things form → adapt / sublist / sub path, no server needed</span></div></li>
+        </ul>
+      </div>
+      <div class="dep-card">
+        <h3>📱 On your phone — Termux side</h3>
+        <ul class="dep-list">
+          <li><span class="dep-dot phone">◐</span><div><strong>Termux + Python + Streamlit</strong><span>For the local .tar version (Plasmaform app.py on :8501) — separate from this web page</span></div></li>
+          <li><span class="dep-dot phone">◐</span><div><strong>tmux + termux-wake-lock + Termux:Boot</strong><span>Keeps RDC / device agent alive — see the RDC list below</span></div></li>
+          <li><span class="dep-dot phone">◐</span><div><strong>Desktop Commander device agent</strong><span>The RDC bridge. Relay is mcp.desktopcommander.app — reconnects on its own when relay is up</span></div></li>
+          <li><span class="dep-dot phone">◐</span><div><strong>gh CLI (GitHub)</strong><span>Terminal → GitHub with no browser. Containers = repos</span></div></li>
+        </ul>
+      </div>
+      <div class="dep-card">
+        <h3>🔗 Connected services</h3>
+        <ul class="dep-list">
+          <li><span class="dep-dot ok">✓</span><div><strong>Cash App — $HiAi808</strong><span>Live pay link: cash.app/$HiAi808</span></div></li>
+          <li><span class="dep-dot need">!</span><div><strong>Gumroad — drafts need publish</strong><span>Store live, 20 products are drafts, payouts not saved yet — your tap</span></div></li>
+          <li><span class="dep-dot need">!</span><div><strong>Shopify #2 — xksh808dsh agency</strong><span>Traffic driver plan is set; AutoDS pick + import is the next move</span></div></li>
+          <li><span class="dep-dot need">!</span><div><strong>Google Analytics</strong><span>Downloaded for the Shopify test — watches who picks what</span></div></li>
+        </ul>
+      </div>
+      <div class="dep-card">
+        <h3>🎨 Design dependencies — now added</h3>
+        <ul class="dep-list">
+          <li><span class="dep-dot ok">✓</span><div><strong>Camera capture (capture="environment")</strong><span>Phone camera button works even inside a webview</span></div></li>
+          <li><span class="dep-dot ok">✓</span><div><strong>File upload for screenshots</strong><span>Any image from your gallery becomes a design reference</span></div></li>
+          <li><span class="dep-dot ok">✓</span><div><strong>Drawing layer</strong><span>Finger / mouse drawing over your photo to mark what to change</span></div></li>
+          <li><span class="dep-dot ok">✓</span><div><strong>GPT prompt builder</strong><span>Turns photo + notes + layout + colors into one paste-ready prompt</span></div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="prompt-box" style="margin-top:12px">Check it yourself in the terminal: type  deps  — or type  tools  to list every tool, or  camera  to jump to the Camera Design Tool.</div>
+  </section>
+
+  <!-- ============ SHOPIFY TRAFFIC DRIVER ============ -->
+  <section id="traffic">
+    <h2>The traffic driver — Shopify #2</h2>
+    <p class="sub">Store: <strong>xksh808dsh agency</strong>. The products pull customers in so you don't go looking for them. Your products blend in next to them, and Google Analytics watches who picks what, what goes, and how long it takes.</p>
+    <div class="plan">
+      <ol class="steps">
+        <li><strong>AutoDS picks 2–3 products</strong><span>In AutoDS: Hand-Picked Products Hub or the Product Research Tool. US supplier, fast shipping, high demand. Pick 2–3 to test.</span></li>
+        <li><strong>Import them</strong><span>Tap Import Draft, fix the title and price, tap Import. They're in the store.</span></li>
+        <li><strong>Sidekick sets the store up fast</strong><span>Paste the prompt below into Sidekick in your Shopify admin. It drafts every change and waits for your tap — it never applies anything on its own.</span></li>
+        <li><strong>Blend your products in</strong><span>The $5 Door, the $10 People Container, and the setups go next to the traffic products, slowly but surely.</span></li>
+        <li><strong>Analytics tells you what works</strong><span>Who picks what, what sells, how long it takes. That's what the Google is for.</span></li>
+      </ol>
+      <p class="block-title" style="color:var(--ink-soft)">Copy-paste this into Sidekick</p>
+      <div class="prompt-box" id="sidekickPrompt">Look at the products in my store that I just imported from AutoDS. There are 2–3 of them. For each one, rewrite the product description in plain simple words — what it does, who it's for, why they'd want it. No supplier copy, no hype, no fake claims. Then put them all in one collection called Trending Now. Then create a 10% off discount for first-time buyers. Then set my store theme so the collection is the first thing people see on the home page. Show me each change before you apply it.</div>
+      <div class="row-btns">
+        <button class="btn-solid" type="button" id="copyPromptBtn">Copy the Sidekick prompt</button>
+      </div>
+      <p class="copied" id="promptCopiedMsg"></p>
+    </div>
+  </section>
+
+  <!-- ============ RDC STAY ON ============ -->
+  <section id="rdc">
+    <h2>Keep RDC on — your side</h2>
+    <p class="sub">Muse + terminal = RDC. RDC is the steroid. To make it stay on, this is all that's on you:</p>
+    <div class="plan">
+      <ul class="plain-list">
+        <li>Keep the device agent running<span>Don't kill it, don't close Termux.</span></li>
+        <li>Keep the phone awake<span>Battery optimization OFF for Termux and Desktop Commander. Run <em>termux-wake-lock</em>, run it in <em>tmux</em>, Termux:Boot so it restarts on boot.</span></li>
+        <li>Don't revoke the device<span>Leave it alone in the dashboard, and never run <em>remote --logout</em> — that wipes the saved credentials.</span></li>
+        <li>If the channel still drops, that's the relay<span>The relay side (mcp.desktopcommander.app) can fail even when your phone is perfect. When it recovers, the saved session reconnects — no new sign-in needed.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    Super Termux 808 · xksh808dsh · <a href="#tools">All Tools</a> · <a href="#camera">Camera Design</a> · <a href="#deps">Dependencies</a><br />
+    Pay with Cash App: <a href="https://cash.app/$HiAi808" target="_blank" rel="noopener">$HiAi808</a> · Store: <a href="https://1670427178044.gumroad.com" target="_blank" rel="noopener">Gumroad</a><br />
+    Containers for reviews: comment CONTAINER, get the free People Container, try it, leave an honest review.
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- Terminal ---------------- */
+  var out = document.getElementById('termOut');
+  var form = document.getElementById('termForm');
+  var input = document.getElementById('termInput');
+  var myContainer = null;
+
+  function line(html, cls){
+    var d = document.createElement('div');
+    if(cls) d.className = cls;
+    d.innerHTML = html;
+    out.appendChild(d);
+    out.scrollTop = out.scrollHeight;
+  }
+  function blank(){ line('&nbsp;'); }
+
+  var APPS = [
+    { id:'door',      name:'$5 Door',            price:'$5',       desc:'Your door online — who you are, what you do, how people pay you. The first step in.', run:'Door open. One page: your name, what you do, your Cash App. Somebody finds you, taps, pays. That is the whole machine at $5.' },
+    { id:'container', name:'People Container',   price:'$10',      desc:'The container you hand to community people. They add 4 things and it is theirs.', run:'Container ready. Scroll down to "Make it yours — 4 things", fill them in, tap Make it mine. Done in under a minute.' },
+    { id:'website',   name:'Website Build',      price:'$450',     desc:'A full website, built for you. For people with a business and no real home online.', run:'Website Build on deck. Full site: pages, your offer, your pay links, built and handed over ready to use.' },
+    { id:'dfy',       name:'DFY Engine',         price:'$470/mo',  desc:'Done-for-you. The system runs: visibility, pages, upkeep — handled month to month.', run:'DFY Engine running. Visibility, pages, and upkeep handled for you every month. You run your business, the engine runs the online side.' },
+    { id:'plasma',    name:'Plasmaform',         price:'Inside',   desc:'Google Plasmaform — the form engine that lives inside Super Termux.', run:'Plasmaform loaded inside Super Termux. Forms feed the container: every answer lands where it belongs.' },
+    { id:'plethora',  name:'Plethora Super Agent', price:'Inside', desc:'The super agent that lives inside the container and runs the shelf.', run:'Plethora Super Agent awake. It watches the shelf, the doors, and the containers — and reports back in this terminal.' }
+  ];
+
+  function boot(){
+    line('<span class="grn">SUPER TERMUX 808</span> <span class="dim">— booting…</span>');
+    line('Container ......... <span class="grn">LOADED</span>');
+    line('Plasmaform ........ <span class="grn">INSIDE</span>');
+    line('Plethora Agent .... <span class="grn">AWAKE</span>');
+    line('Money shelf ....... <span class="grn">6 ITEMS</span>');
+    line('All tools ......... <span class="grn">12 TOOLS — type tools</span>');
+    line('Camera Design ..... <span class="grn">LIVE — type camera</span>');
+    line('Dependencies ...... <span class="grn">LISTED — type deps</span>');
+    line('Phone link (RDC) .. <span class="amb">SEPARATE</span> <span class="dim">— this page runs here; your Termux link reconnects through the relay. Type rdc.</span>');
+    blank();
+    line('This is the actual app, running on this page. No computer. No install.');
+    line('Type <span class="amb">help</span> and hit Run — or tap a command below.');
+    blank();
+  }
+
+  function printHelp(){
+    line('<span class="amb">COMMANDS</span>');
+    line('  help ............ this list');
+    line('  tools ........... ALL tools — nothing hidden');
+    line('  camera .......... open the Camera Design Tool');
+    line('  deps ............ full dependency list');
+    line('  design / redesign  how to redesign with GPT');
+    line('  github .......... GitHub + gh status');
+    line('  ls apps ......... show everything on the shelf');
+    line('  open &lt;name&gt; ..... open an app — try: open door');
+    line('  money ........... your offers and prices');
+    line('  container ....... your container status');
+    line('  shopify ......... the traffic driver plan');
+    line('  rdc ............. how RDC stays on');
+    line('  status .......... system status');
+    line('  whoami .......... who runs this');
+    line('  clear ........... wipe the terminal');
+  }
+
+  function printTools(){
+    line('<span class="amb">ALL TOOLS — 12</span>');
+    line('  📸 Camera Design Tool .. <span class="grn">LIVE</span> — snap / upload / draw / GPT prompt');
+    line('  ⌨️  Terminal ............. <span class="grn">LIVE</span> — you are in it');
+    line('  📦 Container Maker ....... <span class="grn">LIVE</span> — 4 things');
+    line('  📝 Plasmaform ............ INSIDE — form engine');
+    line('  🤖 Plethora Super Agent .. INSIDE — runs the shelf');
+    line('  🐙 GitHub + gh ........... INSIDE — containers = repos');
+    line('  🛍️  Shopify + AutoDS ...... YOUR TAP — traffic driver');
+    line('  💵 Cash App + Gumroad ..... Cash App LIVE, Gumroad drafts');
+    line('  📡 RDC ................... PHONE SIDE — Muse + terminal');
+    line('  📊 Google Analytics ...... watches the Shopify test');
+    line('  ⚙️  Dependencies ......... <span class="grn">LISTED</span> — type deps');
+    line('  ✨ Redesign with GPT ..... <span class="grn">LIVE</span> — in the Camera tool');
+    line('<span class="dim">Scroll to “All tools” under this terminal — every tool has a button there.</span>');
+  }
+
+  function printDeps(){
+    line('<span class="amb">DEPENDENCIES</span>');
+    line('  <span class="grn">✓ LOADED IN THIS APP:</span> Terminal engine, Camera API, Canvas drawing,');
+    line('    Clipboard, IBM Plex fonts, light/dark mode, Container Maker logic');
+    line('  <span class="amb">◐ PHONE SIDE:</span> Termux, Python/Streamlit (local version), tmux,');
+    line('    wake-lock, Termux:Boot, Desktop Commander agent, gh CLI');
+    line('  <span class="amb">! NEEDS YOUR TAP:</span> Gumroad publish + payouts, Shopify AutoDS');
+    line('    import, Google Analytics watch on the product test');
+    line('<span class="dim">Full checklist is in the Dependencies section on this page.</span>');
+    document.getElementById('deps').scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+
+  function printGithub(){
+    line('<span class="amb">GITHUB — REA GITHUB</span>');
+    line('  Containers live on GitHub. A container for sale IS a repo:');
+    line('  code + full history + README + issues + pull requests.');
+    line('  gh is the CLI — terminal talks to GitHub, no browser needed.');
+    line('  Your org from the record: x1500556-ops.');
+    line('<span class="dim">github.com/hoolulu is someone else (HooLuLu) — not your profile.</span>');
+  }
+
+  function printDesign(){
+    line('<span class="amb">REDESIGN WITH GPT — 3 STEPS</span>');
+    line('  1. Open the Camera Design Tool (type camera, or scroll down)');
+    line('  2. Snap a photo or upload a screenshot, draw on it, write what to change');
+    line('  3. Tap “Build my GPT redesign prompt”, copy it, paste into GPT with the picture');
+    document.getElementById('camera').scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+
+  function printApps(){
+    line('<span class="amb">ON THE SHELF</span>');
+    APPS.forEach(function(a){
+      line('  ' + a.name + ' — <span class="grn">' + a.price + '</span>');
+    });
+    line('<span class="dim">Tap Open on a card below, or type: open door / open container / open dfy</span>');
+  }
+
+  function printMoney(){
+    line('<span class="amb">MONEY</span>');
+    line('  $5 Door ............ $5');
+    line('  People Container ... $10');
+    line('  Website Build ...... $450');
+    line('  DFY Engine ......... $470/mo');
+    blank();
+    line('Get paid: <span class="grn">Cash App $HiAi808</span> — cash.app/$HiAi808');
+    line('Store: Gumroad — 1670427178044.gumroad.com <span class="dim">(products still drafts — publish is your tap)</span>');
+  }
+
+  function printStatus(){
+    line('<span class="amb">STATUS</span>');
+    line('  Super Termux 808 ... <span class="grn">RUNNING (you are looking at it)</span>');
+    line('  All tools .......... <span class="grn">12 LISTED — type tools</span>');
+    line('  Camera Design ...... <span class="grn">LIVE — type camera</span>');
+    line('  Dependencies ....... <span class="grn">LISTED — type deps</span>');
+    line('  Container .......... ' + (myContainer ? '<span class="grn">MADE — ' + escapeHtml(myContainer.name) + '</span>' : '<span class="amb">NOT MADE YET — use the 4 things below</span>'));
+    line('  Shopify #2 ......... xksh808dsh agency — traffic driver plan set, product test is the next move');
+    line('  RDC ................ phone side is yours (keep agent running + phone awake); relay side reconnects on its own');
+  }
+
+  function printShopify(){
+    line('<span class="amb">TRAFFIC DRIVER — SHOPIFY #2 (xksh808dsh agency)</span>');
+    line('  1. AutoDS picks 2–3 trending products');
+    line('  2. Import Draft → fix title + price → Import');
+    line('  3. Sidekick prompt sets the store up (copy it below)');
+    line('  4. Blend in the $5 Door, $10 Container, setups');
+    line('  5. Google Analytics: who picks what, what goes, how long');
+    line('<span class="dim">Customers come to the products. You stop going looking for customers.</span>');
+  }
+
+  function printRdc(){
+    line('<span class="amb">RDC — STAY ON</span>');
+    line('  Keep the device agent RUNNING. Do not close Termux.');
+    line('  Battery optimization OFF for Termux + Desktop Commander.');
+    line('  termux-wake-lock · tmux · Termux:Boot.');
+    line('  Never run: remote --logout');
+    line('<span class="dim">Channel drops = relay side. It reconnects by itself when it recovers.</span>');
+  }
+
+  function openApp(key){
+    key = (key || '').toLowerCase().trim();
+    var found = null;
+    APPS.forEach(function(a){
+      if(a.id === key || a.name.toLowerCase().indexOf(key) === 0 || a.name.toLowerCase().replace(/[^a-z]/g,'').indexOf(key.replace(/[^a-z]/g,'')) === 0){ found = a; }
+    });
+    if(key === 'door') found = APPS[0];
+    if(key === 'container' || key === 'people') found = APPS[1];
+    if(key === 'website' || key === 'site') found = APPS[2];
+    if(key === 'dfy' || key === 'engine') found = APPS[3];
+    if(key === 'plasmaform') found = APPS[4];
+    if(key === 'plethora' || key === 'agent') found = APPS[5];
+    if(!found){
+      line('<span class="amb">No app called "' + escapeHtml(key) + '".</span> Type <span class="amb">ls apps</span> to see the shelf.');
+      return;
+    }
+    line('<span class="grn">▶ ' + found.name + '</span> — ' + found.price);
+    line(found.run);
+    if(found.id === 'container'){
+      document.getElementById('maker').scrollIntoView({ behavior:'smooth', block:'start' });
+    }
+  }
+
+  function runCommand(raw){
+    var cmd = (raw || '').trim();
+    line('<span class="dim">808:~$</span> <span class="cmd">' + escapeHtml(cmd) + '</span>');
+    if(!cmd) return;
+    var parts = cmd.toLowerCase().split(/\s+/);
+    var head = parts[0];
+    if(head === 'clear'){ out.innerHTML = ''; return; }
+    if(head === 'help') printHelp();
+    else if(head === 'tools') printTools();
+    else if(head === 'camera'){ line('<span class="grn">📸 Camera Design Tool</span> — opening below. Snap, upload, draw, build your GPT prompt.'); document.getElementById('camera').scrollIntoView({ behavior:'smooth', block:'start' }); }
+    else if(head === 'deps' || head === 'dependencies') printDeps();
+    else if(head === 'design' || head === 'redesign' || head === 'gpt') printDesign();
+    else if(head === 'github' || head === 'gh') printGithub();
+    else if(head === 'ls') printApps();
+    else if(head === 'open') openApp(parts.slice(1).join(' ') || '');
+    else if(head === 'money' || head === 'prices') printMoney();
+    else if(head === 'status') printStatus();
+    else if(head === 'shopify' || head === 'traffic') printShopify();
+    else if(head === 'rdc') printRdc();
+    else if(head === 'whoami') line('Founder. xksh808dsh. From tent to tech. This terminal is yours.');
+    else if(head === 'container'){
+      if(myContainer){
+        line('<span class="grn">YOUR CONTAINER</span>');
+        line('  ' + escapeHtml(myContainer.name) + ' — ' + escapeHtml(myContainer.what));
+        line('  For: ' + escapeHtml(myContainer.serve));
+        line('  Paid at: cash.app/' + escapeHtml(myContainer.tag));
+      } else {
+        line('No container made yet on this page. Scroll to <span class="amb">Make it yours — 4 things</span>, fill them in, tap Make it mine.');
+        document.getElementById('maker').scrollIntoView({ behavior:'smooth', block:'start' });
+      }
+    }
+    else if(head === 'apps') printApps();
+    else line('Don\'t know "' + escapeHtml(cmd) + '" yet. Type <span class="amb">help</span>.');
+    blank();
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    runCommand(input.value);
+    input.value = '';
+    input.focus();
+  });
+
+  document.querySelectorAll('.quick button').forEach(function(b){
+    b.addEventListener('click', function(){ runCommand(b.getAttribute('data-cmd')); });
+  });
+
+  boot();
+
+  /* ---------------- Apps shelf ---------------- */
+  var grid = document.getElementById('appGrid');
+  APPS.forEach(function(a){
+    var card = document.createElement('div');
+    card.className = 'app-card';
+    card.innerHTML =
+      '<div class="top"><h3>' + a.name + '</h3><span class="price">' + a.price + '</span></div>' +
+      '<p>' + a.desc + '</p>';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'Open ' + a.name;
+    btn.addEventListener('click', function(){
+      runCommand('open ' + a.id);
+      document.getElementById('terminal').scrollIntoView({ behavior:'smooth', block:'start' });
+    });
+    card.appendChild(btn);
+    grid.appendChild(card);
+  });
+
+  /* ---------------- Make it yours ---------------- */
+  var makerForm = document.getElementById('makerForm');
+  var result = document.getElementById('makerResult');
+
+  function cap(s){ s = String(s).trim(); return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+
+  makerForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    var name = document.getElementById('fName').value.trim();
+    var what = document.getElementById('fDo').value.trim();
+    var pay  = document.getElementById('fPay').value.trim();
+    var serve = document.getElementById('fServe').value.trim();
+    if(!name || !what || !pay || !serve) return;
+    var tag = pay.charAt(0) === '$' ? pay : '$' + pay;
+    tag = tag.replace(/\s+/g, '');
+    myContainer = { name:name, what:what, tag:tag, serve:serve };
+
+    document.getElementById('rTitle').textContent = name + ' — ' + cap(what);
+    document.getElementById('rWho').textContent = 'For ' + serve + ' · Gets paid at Cash App ' + tag;
+    document.getElementById('rAdapt').textContent =
+      'Your container already speaks your language: your door opens with your name on it, your offer is "' + cap(what) + '" in your own words, and every price points at ' + tag + '. Nothing to learn, nothing to dig through.';
+
+    var list = document.getElementById('rList');
+    list.innerHTML = '';
+    [
+      'Your door page — ' + name + ', ' + what + ', one tap to reach you',
+      'Your pay link — https://cash.app/' + tag,
+      'Your offer line — "' + cap(what) + ' for ' + serve + '"',
+      'Review swap — free to try, one honest review back'
+    ].forEach(function(t){
+      var li = document.createElement('li'); li.textContent = t; list.appendChild(li);
+    });
+
+    var path = document.getElementById('rPath');
+    path.innerHTML = '';
+    [
+      'Share your door — text it, post it, show it in person',
+      'They tap and pay you at cash.app/' + tag,
+      'They leave an honest review — your following starts there'
+    ].forEach(function(t){
+      var li = document.createElement('li'); li.textContent = t; path.appendChild(li);
+    });
+
+    document.getElementById('payBtn').href = 'https://cash.app/' + tag;
+    document.getElementById('copiedMsg').textContent = '';
+    result.classList.add('show');
+    result.scrollIntoView({ behavior:'smooth', block:'start' });
+
+    line('<span class="grn">CONTAINER MADE</span> — ' + escapeHtml(name) + ' · ' + escapeHtml(cap(what)) + ' · cash.app/' + escapeHtml(tag));
+    line('<span class="dim">Oh yeah. It was done. You can use it. Okay cool.</span>');
+    blank();
+  });
+
+  function copyText(text, msgEl, doneText){
+    function done(){ msgEl.textContent = doneText; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else { fallback(); }
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); }
+      catch(err){ msgEl.textContent = 'Copy did not work on this browser — long-press the text to copy it.'; }
+      document.body.removeChild(ta);
+    }
+  }
+
+  document.getElementById('copyBtn').addEventListener('click', function(){
+    if(!myContainer) return;
+    var text =
+      myContainer.name + ' — ' + cap(myContainer.what) + '\n' +
+      'For: ' + myContainer.serve + '\n' +
+      'Pay me: https://cash.app/' + myContainer.tag + '\n' +
+      'Inside my container: my door page, my pay link, my offer line, review swap.\n' +
+      'Path: share the door → get paid → collect the review.';
+    copyText(text, document.getElementById('copiedMsg'), 'Copied. Send it to anybody — that is your whole container in one message.');
+  });
+
+  document.getElementById('copyPromptBtn').addEventListener('click', function(){
+    copyText(document.getElementById('sidekickPrompt').textContent, document.getElementById('promptCopiedMsg'), 'Copied. Paste it into Sidekick in your Shopify admin.');
+  });
+
+  /* ---------------- Tool cards ---------------- */
+  document.querySelectorAll('[data-open-app]').forEach(function(b){
+    b.addEventListener('click', function(){
+      runCommand('open ' + b.getAttribute('data-open-app'));
+      document.getElementById('terminal').scrollIntoView({ behavior:'smooth', block:'start' });
+    });
+  });
+  document.querySelectorAll('[data-run-cmd]').forEach(function(b){
+    b.addEventListener('click', function(){
+      runCommand(b.getAttribute('data-run-cmd'));
+      document.getElementById('terminal').scrollIntoView({ behavior:'smooth', block:'start' });
+    });
+  });
+
+  /* ---------------- Camera Design Tool ---------------- */
+  var camVideo = document.getElementById('camVideo');
+  var camImage = document.getElementById('camImage');
+  var drawCanvas = document.getElementById('drawCanvas');
+  var camPlaceholder = document.getElementById('camPlaceholder');
+  var camStatus = document.getElementById('camStatus');
+  var startBtn = document.getElementById('startCamBtn');
+  var snapBtn = document.getElementById('snapBtn');
+  var stopBtn = document.getElementById('stopCamBtn');
+  var stream = null;
+  var selectedLayout = 'Stack — everything in one column, phone-first, big tap targets';
+  var selectedColor = 'Terminal green on black — keep the 808 terminal look';
+  var hasPicture = false;
+
+  function sizeDrawCanvas(){
+    var stage = document.getElementById('camStage');
+    var r = stage.getBoundingClientRect();
+    if(r.width > 0){ drawCanvas.width = Math.round(r.width); drawCanvas.height = Math.round(r.height); }
+  }
+  function showPicture(){
+    hasPicture = true;
+    camPlaceholder.style.display = 'none';
+    drawCanvas.style.display = 'block';
+    sizeDrawCanvas();
+  }
+  function setImageSrc(src){
+    camImage.src = src;
+    camImage.style.display = 'block';
+    camVideo.style.display = 'none';
+    showPicture();
+    camStatus.textContent = 'Picture loaded. Draw on it with your finger, then write what to change below.';
+  }
+
+  startBtn.addEventListener('click', function(){
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      camStatus.textContent = 'Live camera is not available in this browser view — use “Take Photo (phone camera)” or “Upload Screenshot” instead. Both work.';
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ video:{ facingMode:'environment' }, audio:false }).then(function(s){
+      stream = s;
+      camVideo.srcObject = s;
+      camVideo.style.display = 'block';
+      camImage.style.display = 'none';
+      camPlaceholder.style.display = 'none';
+      drawCanvas.style.display = 'none';
+      snapBtn.style.display = '';
+      stopBtn.style.display = '';
+      camStatus.textContent = 'Camera is on. Point it at what you want, then tap Snap Photo.';
+    }).catch(function(){
+      camStatus.textContent = 'Camera permission was blocked — no problem. Use “Take Photo (phone camera)” or upload a screenshot instead.';
+    });
+  });
+
+  function stopCamera(){
+    if(stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream = null; }
+    snapBtn.style.display = 'none';
+    stopBtn.style.display = 'none';
+  }
+  stopBtn.addEventListener('click', function(){
+    stopCamera();
+    camVideo.style.display = 'none';
+    if(hasPicture){ camImage.style.display = 'block'; drawCanvas.style.display = 'block'; }
+    else { camPlaceholder.style.display = ''; }
+    camStatus.textContent = 'Camera stopped.';
+  });
+
+  snapBtn.addEventListener('click', function(){
+    if(!camVideo.videoWidth){ camStatus.textContent = 'Camera is still warming up — try Snap again in a second.'; return; }
+    var c = document.createElement('canvas');
+    c.width = camVideo.videoWidth; c.height = camVideo.videoHeight;
+    c.getContext('2d').drawImage(camVideo, 0, 0);
+    stopCamera();
+    setImageSrc(c.toDataURL('image/png'));
+    line('<span class="grn">📸 PHOTO SNAPPED</span> — it is in the Camera Design Tool. Draw on it, then build your GPT prompt.');
+  });
+
+  function handleFile(file){
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(e){ stopCamera(); setImageSrc(e.target.result); };
+    reader.readAsDataURL(file);
+  }
+  document.getElementById('uploadInput').addEventListener('change', function(e){ handleFile(e.target.files && e.target.files[0]); });
+  document.getElementById('captureInput').addEventListener('change', function(e){ handleFile(e.target.files && e.target.files[0]); });
+
+  /* Drawing layer */
+  (function(){
+    var ctx = drawCanvas.getContext('2d');
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    var drawing = false, last = null;
+    function pos(e){
+      var r = drawCanvas.getBoundingClientRect();
+      var x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+      var y = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
+      return { x: x * (drawCanvas.width / r.width), y: y * (drawCanvas.height / r.height) };
+    }
+    function start(e){ if(drawCanvas.style.display === 'none') return; drawing = true; last = pos(e); if(e.cancelable) e.preventDefault(); }
+    function move(e){
+      if(!drawing) return;
+      var p = pos(e);
+      ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+      last = p; if(e.cancelable) e.preventDefault();
+    }
+    function end(){ drawing = false; }
+    drawCanvas.addEventListener('mousedown', start);
+    drawCanvas.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', end);
+    drawCanvas.addEventListener('touchstart', start, { passive:false });
+    drawCanvas.addEventListener('touchmove', move, { passive:false });
+    drawCanvas.addEventListener('touchend', end);
+  })();
+
+  document.getElementById('clearDrawBtn').addEventListener('click', function(){
+    var ctx = drawCanvas.getContext('2d');
+    ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+    camStatus.textContent = 'Drawing cleared. Your picture is still there.';
+  });
+
+  function compositeBlob(cb){
+    var stage = document.getElementById('camStage');
+    var w = camImage.naturalWidth || 960, h = camImage.naturalHeight || 720;
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    var x = c.getContext('2d');
+    if(camImage.src) x.drawImage(camImage, 0, 0, w, h);
+    if(drawCanvas.width) x.drawImage(drawCanvas, 0, 0, w, h);
+    void(stage);
+    c.toBlob(cb, 'image/png');
+  }
+
+  document.getElementById('downloadBtn').addEventListener('click', function(){
+    if(!hasPicture || !camImage.src){ camStatus.textContent = 'Add a picture first — camera snap or upload — then Download works.'; return; }
+    compositeBlob(function(blob){
+      if(!blob) return;
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'super-termux-design.png';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      camStatus.textContent = 'Downloaded. Attach this picture in GPT together with your copied prompt.';
+    });
+  });
+
+  /* Layout + color pickers */
+  document.querySelectorAll('#layoutSeg button').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('#layoutSeg button').forEach(function(x){ x.classList.remove('active'); });
+      b.classList.add('active');
+      selectedLayout = b.getAttribute('data-layout');
+    });
+  });
+  document.querySelectorAll('#colorRow .swatch').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('#colorRow .swatch').forEach(function(x){ x.classList.remove('active'); });
+      b.classList.add('active');
+      selectedColor = b.getAttribute('data-color');
+      document.getElementById('colorLabel').textContent = selectedColor;
+    });
+  });
+
+  function buildGptPrompt(){
+    var notes = document.getElementById('designNotes').value.trim();
+    var scope = document.getElementById('redesignScope').value;
+    var containerLine = myContainer ? ('My container: ' + myContainer.name + ' — ' + myContainer.what + ' for ' + myContainer.serve + ', paid at cash.app/' + myContainer.tag + '.') : 'Container not made yet on this page — keep the 4-things maker (name, what you do, Cash App tag, who you serve).';
+    var text =
+'Redesign my app: Super Termux 808.\n\n' +
+'I attached a picture — ' + (hasPicture ? 'use it as the design reference. Follow what is drawn/written on it.' : 'no picture attached this time, use my notes below as the reference.') + '\n\n' +
+'WHAT I WANT CHANGED:\n' + (notes || '(see the markings on my picture)') + '\n\n' +
+'LAYOUT: ' + selectedLayout + '\n' +
+'COLORS: ' + selectedColor + '\n' +
+'SCOPE: ' + scope + '\n\n' +
+'KEEP THESE WORKING — do not remove them:\n' +
+'- Phone-first terminal you can type in (commands: help, tools, camera, deps, money, status, shopify, rdc)\n' +
+'- All tools visible on one shelf: Camera Design Tool, Terminal, Container Maker, Plasmaform, Plethora Super Agent, GitHub/gh, Shopify+AutoDS+Sidekick, Cash App+Gumroad, RDC, Google Analytics, Dependencies list\n' +
+'- People Container maker: 4 things only — name, what you do, Cash App tag, who you serve → adapt, sublist, sub path\n' +
+'- Offers and prices exactly: $5 Door $5, People Container $10, Website Build $450, DFY Engine $470/mo\n' +
+'- Shopify #2 (xksh808dsh agency) is the traffic driver; AutoDS picks 2–3 products; Sidekick drafts, human taps to approve\n' +
+'- Payments: Cash App $HiAi808 live; Gumroad products are drafts until published\n' +
+'- ' + containerLine + '\n\n' +
+'RULES: One phone only, no computer, no install. Big tap targets (44px+). Works light and dark. No fake claims, no hype copy. Show me the full redesigned page, not a description of it.';
+    document.getElementById('gptPromptBox').textContent = text;
+    return text;
+  }
+
+  document.getElementById('makeGptBtn').addEventListener('click', function(){
+    buildGptPrompt();
+    document.getElementById('gptCopiedMsg').textContent = hasPicture ? 'Prompt built. Now: Download Picture above, then Copy GPT Prompt, then paste both into GPT.' : 'Prompt built from your notes. Tip: add a picture above for a stronger redesign — GPT designs better when it can see it.';
+    line('<span class="grn">✨ GPT REDESIGN PROMPT BUILT</span> — in the Camera Design Tool. Copy it + your picture into GPT.');
+    document.getElementById('gptPromptBox').scrollIntoView({ behavior:'smooth', block:'center' });
+  });
+
+  document.getElementById('copyGptBtn').addEventListener('click', function(){
+    var t = document.getElementById('gptPromptBox').textContent;
+    if(t.indexOf('Your prompt will appear here') === 0){ t = buildGptPrompt(); }
+    copyText(t, document.getElementById('gptCopiedMsg'), 'Copied. Paste it into GPT — and attach your downloaded picture there too.');
+  });
+
+  document.getElementById('downloadPromptBtn').addEventListener('click', function(){
+    var t = document.getElementById('gptPromptBox').textContent;
+    if(t.indexOf('Your prompt will appear here') === 0){ t = buildGptPrompt(); }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([t], { type:'text/plain' }));
+    a.download = 'gpt-redesign-prompt.txt';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  });
+
+  window.addEventListener('resize', function(){ if(hasPicture) { /* keep drawing aligned visually; canvasbitmap stays */ } });
+})();
+
+</script>
+</body>
+</html>

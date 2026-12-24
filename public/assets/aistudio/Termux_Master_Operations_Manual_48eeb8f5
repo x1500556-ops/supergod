@@ -1,0 +1,99 @@
+﻿XKSH808 Digital Services Hawaii — Autonomous Operations & Toolkit Guide
+Your Termux environment is fully organized, featuring 65 optimized aliases and clean command structures in your .zshrc and toolkit-map.txt. Use this manual to operate your autonomous agent fleet, manage web doors, and scale your Hawaii digital agency.
+Part 1: Quick Reference — The One-Word Command Deck
+Category
+	Command
+	Action / Description
+	DOORS
+	crm
+	Opens your local CRM dashboard (crmcpfactory.html)
+	
+
+	wsp
+	Opens your main operator workspace (workspace.html)
+	
+
+	vsc
+	Opens the visibility score lead magnet door
+	
+
+	door
+	Opens your public Tent City site
+	
+
+	pay
+	Opens your payment and checkout hub
+	
+
+	moon
+	Opens Sarah's Saltwater Moon client door
+	
+
+	hooks
+	Views your pre-packed traffic hooks
+	HOST
+	hostup
+	Resurrects everything: restarts Nginx, copies doors, runs 200-check
+	
+
+	serve
+	Syncs local HTML doors into Nginx root directory
+	
+
+	doors
+	Health check (expects 200 200 200 across all doors)
+	
+
+	tun
+	Launches a public Cloudflare tunnel (http://localhost:8080)
+	WA FLEET
+	wamr
+	Runs Xksh Marketing Agent (wamr poll or wamr send "text")
+	
+
+	wacr
+	Runs Community Agent (drafts promos & local hooks)
+	
+
+	watr
+	Runs Traffic-Snatcher Agent (watches attention, drafts hooks)
+	
+
+	wabr
+	Runs Boomerang Agent (detects, reports, fixes, refreezes)
+	
+
+	wacar
+	Runs Care Agent (handles missed calls, DMs, hot leads, FAQs)
+	BUILD
+	mkgo
+	Builds and runs Markus (markus), your primary web host app
+	
+
+	xigo
+	Launches the x-it brain layer dev server
+	
+
+	pmrun
+	Boots your phone-mcp-server (19 phone tools)
+	PROJECTS
+	ac mg mk pm co pd sm ex xi ai ab dl
+	Jump straight into project roots
+	GIT
+	gs gpull glog
+	Quick git status, pull, and log
+	Part 2: Operating Your Muse & WhatsApp Fleet for Revenue
+To leverage your autonomous agents to make money for xksh808digitalserviceshawaii:
+1. Host and Tunnel Setup: Run hostup to verify your doors are live locally, then run tun to expose them externally so clients can interact with your lead magnets and pay portals.
+2. Poll Your Traffic & Marketing Agents: Use watr to automatically fetch high-converting Hawaii business hooks and wamr to push value propositions to your CRM pipeline.
+3. Plug in App Credentials: Navigate into your integration directories (cd ~/composio or cd ~/pipedream) or configure your .env files in ~/Autonomous-Company to securely connect your Meta, WhatsApp Business, and Stripe API keys.
+Part 3: 3-Month Autonomous Scaling Roadmap
+* Month 1: Foundation & Gateway Health
+   * Goal: Maintain 100% uptime for local doors and verify API token connections.
+   * Actions: Execute hostup daily. Test inbound webhooks via pmrun and verify CRM capture.
+* Month 2: Automated Outreach & Lead Capture
+   * Goal: Scale local client acquisition across Oahu and the neighbor islands.
+   * Actions: Run scheduled loops with watr and wamr to feed local businesses free website visibility audits (vsc).
+* Month 3: Full Autonomy & Revenue Loops
+   * Goal: Close contracts and automate invoicing.
+   * Actions: Let Markus (mkgo) and MetaGPT generate custom client proposals automatically when leads respond to your WhatsApp hooks.
