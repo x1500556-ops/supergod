@@ -1,0 +1,45 @@
+{
+  "name": "amanda-bizkit-cornersite",
+  "title": "Amanda — BizKit Studio CornerSite · CornerSite Labs",
+  "kind": "supergod-export",
+  "exportedAt": "2026-12-24",
+  "links": {
+    "aiStudioTwin": "https://client0-amanda-bizkit-cornersite-labs.ai.studio",
+    "livePreview": "https://pv-41888e913fb5-agent37-8e202ed0-53c1-4883-a362-e53cc4db3a5e.freebuff.site/",
+    "supergodRepo": "https://github.com/x1500556-ops/supergod",
+    "supergodFolder": "amanda-bizkit-cornersite"
+  },
+  "loop": [
+    "Idea",
+    "Prompt",
+    "Build",
+    "Cross templates",
+    "BYO backend",
+    "Game / Labs",
+    "Publish",
+    "Export to supergod repo",
+    "Remix"
+  ],
+  "build": {
+    "install": "npm ci",
+    "build": "npm run build",
+    "serve": "node server.mjs",
+    "output": "dist/amanda-labs/browser"
+  },
+  "sites": {
+    "siteId": "9822aac4-a7b6-4182-8f34-09664cd4d4cf",
+    "manifest": "freebuff-site.json",
+    "environment": "preview",
+    "status": "blocked",
+    "reason": "published_site_limit: Free plan allows 20 published sites and the account already has 20. No older site was unpublished. The plan was not upgraded."
+  },
+  "envExample": ["GROQ_API_KEY", "DEEPSEEK_API_KEY", "PUTER_AUTH_TOKEN", "PORT"],
+  "secretsIncluded": false,
+  "counts": {
+    "labDemos": 13,
+    "aiStudioStarterCards": 22,
+    "templates": 4,
+    "plugins": 4
+  },
+  "disclaimer": "Independent demo for Client0 Amanda. Not affiliated with Google. Tool names and AI Studio starter names map the founder's reference list checked 2026-12-24. CTO.new is a review board inside the demo, not a live agent."
+}
