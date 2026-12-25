@@ -1,6 +1,6 @@
 {
-  "name": "my super God ",
-  "description": "my ai with its own phone ",
+  "name": "LobsterAI",
+  "description": "Private, local-first lobster AI assistant with WhatsApp, Discord, Telegram, and Slack bridges, voice mode, and guided CLI setup.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
